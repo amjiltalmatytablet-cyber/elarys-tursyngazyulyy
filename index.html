@@ -1,0 +1,183 @@
+<!-- <!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC.KZ | Final Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: 'Inter', sans-serif; }
+        .soft-ui { background: #f8fafc; box-shadow: 15px 15px 30px #d1d5db, -15px -15px 30px #ffffff; border-radius: 30px; }
+        .input-soft { background: #f8fafc; box-shadow: inset 4px 4px 8px #d1d5db, inset -4px -4px 8px #ffffff; border: none; }
+        .hidden { display: none; }
+        .modal-bg { backdrop-filter: blur(10px); background: rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="authScreen" class="fixed inset-0 z-[200] bg-slate-100 flex items-center justify-center p-6">
+        <div class="max-w-md w-full soft-ui p-10 text-center">
+            <h2 class="text-3xl font-black mb-8 text-emerald-500 italic uppercase">ABC.KZ</h2>
+            <div class="flex gap-2 mb-8 bg-slate-200 p-1 rounded-2xl">
+                <button id="tabReg" onclick="switchAuth('reg')" class="flex-1 py-3 rounded-xl font-bold bg-white shadow-sm">Тіркелу</button>
+                <button id="tabLog" onclick="switchAuth('log')" class="flex-1 py-3 rounded-xl font-bold text-slate-500">Кіру</button>
+            </div>
+            <form id="regForm" class="space-y-4">
+                <input type="text" id="rName" placeholder="Атыңыз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="email" id="rEmail" placeholder="Email" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="password" id="rPass" placeholder="Құпия сөз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <button type="submit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-emerald-500 transition">Тіркелу</button>
+            </form>
+            <form id="logForm" class="space-y-4 hidden">
+                <input type="email" id="lEmail" placeholder="Email" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="password" id="lPass" placeholder="Құпия сөз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <button type="submit" class="w-full bg-emerald-500 text-white py-4 rounded-xl font-bold hover:bg-slate-900 transition">Кіру</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-black text-white p-2 rounded-lg font-black italic">ABC</div>
+                <span class="font-bold text-xl uppercase italic">Store</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <span id="userName" class="text-sm font-bold text-emerald-600"></span>
+                <button onclick="toggleCart()" class="relative p-2 bg-white rounded-xl shadow-sm border">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-8 py-10">
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </main>
+    </div>
+
+    <div id="cartSidebar" class="fixed inset-y-0 right-0 z-[150] w-full max-w-md bg-white shadow-2xl translate-x-full transition-transform duration-500 p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-10 border-b pb-4">
+            <h2 class="text-2xl font-black italic">СЕБЕТ</h2>
+            <button onclick="toggleCart()" class="text-4xl text-slate-200">&times;</button>
+        </div>
+        <div id="cartItems" class="flex-1 overflow-y-auto space-y-4 pr-2"></div>
+        <div class="pt-6 border-t mt-6">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-slate-400 font-bold uppercase italic text-sm">Барлығы:</span>
+                <span id="totalPrice" class="text-3xl font-black text-emerald-600">0 ₸</span>
+            </div>
+            <button onclick="openCheckout()" class="w-full bg-emerald-500 text-white py-5 rounded-2xl font-bold text-lg shadow-xl shadow-emerald-100">САТЫП АЛУ</button>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 z-[200] modal-bg hidden flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md p-8 rounded-[40px] shadow-2xl text-center">
+            <h3 class="text-2xl font-black mb-2 italic">Тапсырысты аяқтау</h3>
+            <p class="text-slate-400 text-sm mb-8">Жеткізу үшін деректеріңізді енгізіңіз</p>
+            <!-- <div class="space-y-4">
+                <input type="text" id="orderUser" placeholder="Аты-жөніңіз" class="w-full input-soft p-4 rounded-xl outline-none">
+                <input type="text" id="orderPhone" placeholder="Телефон нөміріңіз" class="w-full input-soft p-4 rounded-xl outline-none">
+                <textarea id="orderAddress" placeholder="Толық мекен-жайыңыз" class="w-full input-soft p-4 rounded-xl outline-none h-24"></textarea>
+                <button onclick="confirmOrder()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-lg">Тапсырысты растау</button>
+                <button onclick="closeCheckout()" class="text-slate-400 font-bold text-sm">Артқа</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> -->
+
+
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABC.KZ | Professional Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f1f5f9; font-family: 'Inter', sans-serif; }
+        .soft-ui { background: #f1f5f9; box-shadow: 12px 12px 24px #d1d5db, -12px -12px 24px #ffffff; border-radius: 25px; }
+        .input-soft { background: #f1f5f9; box-shadow: inset 5px 5px 10px #d1d5db, inset -5px -5px 10px #ffffff; border: none; }
+        .hidden { display: none; }
+        .modal-blur { backdrop-filter: blur(12px); background: rgba(0,0,0,0.4); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="authScreen" class="fixed inset-0 z-[200] bg-slate-100 flex items-center justify-center p-6">
+        <div class="max-w-md w-full soft-ui p-10 text-center border border-white/50">
+            <h2 class="text-3xl font-black mb-8 text-emerald-500 italic uppercase">ABC.KZ</h2>
+            <div class="flex gap-2 mb-8 bg-slate-200 p-1 rounded-2xl">
+                <button id="tabReg" onclick="switchAuth('reg')" class="flex-1 py-3 rounded-xl font-bold bg-white shadow-sm">Тіркелу</button>
+                <button id="tabLog" onclick="switchAuth('log')" class="flex-1 py-3 rounded-xl font-bold text-slate-500">Кіру</button>
+            </div>
+            <form id="regForm" class="space-y-4">
+                <input type="text" id="rName" placeholder="Атыңыз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="email" id="rEmail" placeholder="Email" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="password" id="rPass" placeholder="Құпия сөз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <button type="submit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-emerald-500 transition">Тіркелу</button>
+            </form>
+            <form id="logForm" class="space-y-4 hidden">
+                <input type="email" id="lEmail" placeholder="Email" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <input type="password" id="lPass" placeholder="Құпия сөз" class="w-full input-soft p-4 rounded-xl outline-none" required>
+                <button type="submit" class="w-full bg-emerald-500 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition">Кіру</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="sticky top-0 z-50 bg-white/70 backdrop-blur-md border-b px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="bg-emerald-500 text-white p-2 rounded-lg font-black italic shadow-lg">ABC</div>
+                <span class="font-bold text-xl tracking-tighter uppercase italic">Digital</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <span id="userName" class="text-sm font-bold text-slate-500 italic"></span>
+                <button onclick="toggleCart()" class="relative p-2 bg-white rounded-xl shadow-sm border">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    <span id="cartCount" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-8 py-10">
+            <h2 class="text-3xl font-black italic uppercase mb-10 tracking-widest border-l-4 border-emerald-500 pl-4">Каталог</h2>
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </main>
+    </div>
+
+    <div id="cartSidebar" class="fixed inset-y-0 right-0 z-[150] w-full max-w-md bg-white shadow-2xl translate-x-full transition-transform duration-500 p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-8 border-b pb-4 font-black italic text-2xl uppercase">
+            <span>Себет</span>
+            <button onclick="toggleCart()" class="text-slate-300 hover:text-red-500">&times;</button>
+        </div>
+        <div id="cartItems" class="flex-1 overflow-y-auto space-y-4 pr-2"></div>
+        <div class="pt-6 border-t mt-6">
+            <div class="flex justify-between items-center mb-6">
+                <span class="text-slate-400 font-bold uppercase text-xs">Жалпы:</span>
+                <span id="totalPrice" class="text-3xl font-black text-emerald-600">0 ₸</span>
+            </div>
+            <button onclick="openCheckout()" class="w-full bg-emerald-500 text-white py-5 rounded-2xl font-bold text-lg shadow-xl mb-4 uppercase">Сатып алу</button>
+            <button onclick="window.open('https://wa.me/77070000000')" class="w-full bg-slate-100 text-slate-600 py-4 rounded-xl font-bold text-sm">Менеджермен байланысу</button>
+        </div>
+    </div>
+
+    <div id="checkoutModal" class="fixed inset-0 z-[200] modal-blur hidden flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-md p-8 rounded-[40px] shadow-2xl">
+            <h3 class="text-2xl font-black mb-6 text-center italic">Жеткізу деректері</h3>
+            <div class="space-y-4">
+                <input type="text" id="orderPhone" placeholder="Телефон нөміріңіз (+7...)" class="w-full input-soft p-4 rounded-xl outline-none">
+                <textarea id="orderAddress" placeholder="Толық мекен-жайыңыз (Қала, көше, үй)" class="w-full input-soft p-4 rounded-xl outline-none h-24"></textarea>
+                <button onclick="confirmOrder()" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold shadow-lg">Тапсырысты жіберу</button>
+                <button onclick="closeCheckout()" class="w-full text-slate-400 font-bold text-sm">Артқа</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> -->
